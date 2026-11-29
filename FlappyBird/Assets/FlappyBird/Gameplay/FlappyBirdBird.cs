@@ -1,5 +1,5 @@
 using System;
-using Inno.Rendering2D;
+using Inno.Plugin.Rendering2D;
 using InnoEngine.Core;
 using InnoEngine.Mathematics;
 using InnoEngine.Reflection;
