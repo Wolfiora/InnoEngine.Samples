@@ -8,6 +8,7 @@
 # Inno Editor generated project projections and workspace layout
 **/Inno.EditorScripts.csproj
 **/Inno.GameScripts.csproj
+**/Inno.TestScripts.csproj
 **/InnoProject.sln
 **/editor.ini
 
