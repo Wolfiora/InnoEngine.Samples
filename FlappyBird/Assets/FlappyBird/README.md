@@ -17,9 +17,9 @@
 ## Structure
 
 - `FlappyBird.iscene` stores the camera, Canvas, backgrounds, ground, bird, one positioned pipe prefab preview, and lights. Named empty objects group the hierarchy. The Canvas references `UI/FlappyBird.rml` directly. The ready screen displays several live prefab pipes and animates the bird beside the start panel; starting a run takes over those pipes without replacing them.
-- `Prefabs/PipePair.iprefab` contains the upper and lower sprite objects and their `FlappyBirdPipe` behavior. New obstacles are instantiated from this prefab and destroyed after leaving the screen, keeping the live scene bounded.
+- `Prefabs/PipePair.iprefab` contains the upper and lower sprite objects and their `FlappyBirdPipe` behavior. New obstacles are instantiated from this prefab and destroyed after leaving the screen, keeping the live scene bounded. `Prefabs/Red Pipe Pair.iprefab` uses the red pipe sprites and a nonzero vertical speed range; `FlappyBirdController.movingPipeChance` controls how often it replaces the green pair.
 - `Gameplay/FlappyBirdController.cs` is a `GameBehavior` on the Canvas object. It owns game state, flight and collision rules, scoring, audio cues, prefab spawning, and Canvas button events. Scene and audio references are serialized in the Inspector.
-- `Gameplay/FlappyBirdBird.cs` animates three serialized sprite references and moves the bird light. `Gameplay/FlappyBirdPipe.cs` controls one prefab instance.
+- `Gameplay/FlappyBirdBird.cs` animates three serialized sprite references and moves the bird light. `Gameplay/FlappyBirdPipe.cs` controls one prefab instance: each placement samples a vertical speed between `minVerticalSpeed` and `maxVerticalSpeed` and a direction, and the gap bounces inside the same range used for static gaps, so pipe ends never enter the view.
 - `UI/FlappyBird.rml` contains the start, score, and death screens.
 
 最高分通过脚本公开的 `InnoEngine.Storage.Storage` 保存为 UTF-8 十进制文本，键为 `flappy-bird/best-score.txt`。首次启动没有存档时按 0 分处理；每次刷新最高分都会立即原子写入，下一次启动读取。Editor Play 的存档位于项目的 `Library/PersistentData/inno.editor.play/Storage/flappy-bird/best-score.txt`；导出的 macOS Player 使用系统用户数据目录下的 `InnoEngine/flappybird/Storage/flappy-bird/best-score.txt`。两者是独立存档，因此 Editor 中的最佳分数不会自动带进导出游戏。

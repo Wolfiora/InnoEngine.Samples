@@ -61,6 +61,14 @@ public sealed class FlappyBirdController : GameBehavior
     [SerializableProperty]
     public PrefabAsset? pipePrefab { get; set; }
 
+    /// <summary>Gets or sets the authored moving pipe pair mixed into the obstacle stream.</summary>
+    [SerializableProperty]
+    public PrefabAsset? movingPipePrefab { get; set; }
+
+    /// <summary>Gets or sets the probability, from zero to one, that a new obstacle uses the moving pipe pair.</summary>
+    [SerializableProperty]
+    public float movingPipeChance { get; set; }
+
     /// <summary>Gets or sets the scene hierarchy group that receives pipe instances.</summary>
     [SerializableProperty]
     public GameObject? pipeContainer { get; set; }
@@ -112,6 +120,9 @@ public sealed class FlappyBirdController : GameBehavior
         m_bird = (bird ?? throw new InvalidOperationException("The bird scene reference is missing."))
             .GetComponent<FlappyBirdBird>();
         _ = pipePrefab ?? throw new InvalidOperationException("The pipe prefab is missing.");
+        _ = movingPipePrefab ?? throw new InvalidOperationException("The moving pipe prefab is missing.");
+        if (movingPipeChance is < 0f or > 1f)
+            throw new InvalidOperationException("The moving pipe chance must be between zero and one.");
         _ = pipeContainer ?? throw new InvalidOperationException("The pipe hierarchy group is missing.");
         m_camera = (camera ?? throw new InvalidOperationException("The gameplay camera reference is missing."))
             .GetComponent<Camera2D>();
@@ -198,7 +209,7 @@ public sealed class FlappyBirdController : GameBehavior
         for (int index = m_pipes.Count - 1; index >= 0; index--)
         {
             FlappyBirdPipe pipe = m_pipes[index];
-            pipe.Move(C_PIPE_SPEED * step);
+            pipe.Advance(C_PIPE_SPEED * step, step);
             if (pipe.TryScore(m_bird.x))
             {
                 m_score++;
@@ -226,7 +237,7 @@ public sealed class FlappyBirdController : GameBehavior
         if (m_spawnClock >= C_PIPE_SPACING / C_PIPE_SPEED)
         {
             m_spawnClock -= C_PIPE_SPACING / C_PIPE_SPEED;
-            SpawnPipe(C_PIPE_LAST_X, NextGapY());
+            SpawnPipe(C_PIPE_LAST_X, FlappyBirdPipe.NextGapY(m_random), NextPipePrefab());
         }
     }
 
@@ -259,19 +270,21 @@ public sealed class FlappyBirdController : GameBehavior
         m_pipes.Clear();
         for (int index = 0; index < 4; index++)
             SpawnPipe(C_PIPE_FIRST_X + index * C_PIPE_SPACING,
-                index == 0 ? 0.5f : NextGapY());
+                index == 0 ? 0.5f : FlappyBirdPipe.NextGapY(m_random),
+                index == 0 ? pipePrefab! : NextPipePrefab());
     }
 
-    private void SpawnPipe(float x, float gapY)
+    private void SpawnPipe(float x, float gapY, PrefabAsset prefab)
     {
         GameObject instance = gameObject.scene.InstantiatePrefab(
-            pipePrefab!, pipeContainer!.transform);
+            prefab, pipeContainer!.transform);
         FlappyBirdPipe pipe = instance.GetComponent<FlappyBirdPipe>();
-        pipe.Place(x, gapY);
+        pipe.Place(x, gapY, m_random);
         m_pipes.Add(pipe);
     }
 
-    private float NextGapY() => (float)(m_random.NextDouble() * 2.6 - 0.6);
+    private PrefabAsset NextPipePrefab()
+        => m_random.NextSingle() < movingPipeChance ? movingPipePrefab! : pipePrefab!;
 
     private static int LoadBestScore()
     {

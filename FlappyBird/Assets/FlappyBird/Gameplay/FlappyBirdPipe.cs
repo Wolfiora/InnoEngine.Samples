@@ -13,9 +13,12 @@ public sealed class FlappyBirdPipe : GameBehavior
 {
     private const float C_HALF_GAP = 1.32f;
     private const float C_HALF_PIPE_HEIGHT = 3.2f;
+    private const float C_MIN_GAP_Y = -0.6f;
+    private const float C_MAX_GAP_Y = 2f;
 
     private bool m_scored;
     private float m_gapY;
+    private float m_gapVelocity;
 
     /// <summary>Gets or sets the upper pipe child authored in the prefab.</summary>
     [SerializableProperty]
@@ -25,30 +28,56 @@ public sealed class FlappyBirdPipe : GameBehavior
     [SerializableProperty]
     public GameObject? lower { get; set; }
 
+    /// <summary>Gets or sets the slowest vertical gap speed sampled for each placement; zero keeps the pair still.</summary>
+    [SerializableProperty]
+    public float minVerticalSpeed { get; set; }
+
+    /// <summary>Gets or sets the fastest vertical gap speed sampled for each placement.</summary>
+    [SerializableProperty]
+    public float maxVerticalSpeed { get; set; }
+
     /// <summary>Gets the pair's horizontal position relative to its scene group.</summary>
     public float x => gameObject.transform.localPosition.x;
 
-    /// <summary>Places the pair and opens its gap around the requested height.</summary>
+    /// <summary>Samples a gap height whose pipe ends stay outside the camera view.</summary>
+    /// <param name="random">The game's random source.</param>
+    /// <returns>A vertical gap center inside the visible-safe range.</returns>
+    public static float NextGapY(Random random) => C_MIN_GAP_Y + random.NextSingle() * (C_MAX_GAP_Y - C_MIN_GAP_Y);
+
+    /// <summary>Places the pair, opens its gap and samples its vertical motion.</summary>
     /// <param name="horizontalPosition">The horizontal coordinate inside the pipe group.</param>
     /// <param name="gapHeight">The vertical center of the traversable gap.</param>
-    public void Place(float horizontalPosition, float gapHeight)
+    /// <param name="random">The game's random source for the vertical speed and direction.</param>
+    public void Place(float horizontalPosition, float gapHeight, Random random)
     {
+        if (minVerticalSpeed < 0f || maxVerticalSpeed < minVerticalSpeed)
+            throw new InvalidOperationException("The pipe vertical speed range must be nonnegative and ordered.");
         GameObject top = upper ?? throw new InvalidOperationException("The pipe prefab has no upper child reference.");
         GameObject bottom = lower ?? throw new InvalidOperationException("The pipe prefab has no lower child reference.");
         top.GetComponent<SpriteRenderer2D>().lightBlendStyles = 0x01;
         bottom.GetComponent<SpriteRenderer2D>().lightBlendStyles = 0x01;
         gameObject.transform.localPosition = new Vector3(horizontalPosition, 0f, 0f);
-        top.transform.localPosition = new Vector3(0f, gapHeight + C_HALF_GAP + C_HALF_PIPE_HEIGHT, 0f);
-        bottom.transform.localPosition = new Vector3(0f, gapHeight - C_HALF_GAP - C_HALF_PIPE_HEIGHT, 0f);
-        m_gapY = gapHeight;
+        float speed = minVerticalSpeed + random.NextSingle() * (maxVerticalSpeed - minVerticalSpeed);
+        m_gapVelocity = random.Next(2) == 0 ? -speed : speed;
         m_scored = false;
+        SetGap(Math.Clamp(gapHeight, C_MIN_GAP_Y, C_MAX_GAP_Y));
     }
 
-    /// <summary>Moves this prefab instance toward the bird.</summary>
+    /// <summary>Moves this prefab instance toward the bird and slides its gap between the safe bounds.</summary>
     /// <param name="distance">The nonnegative distance to move left.</param>
-    public void Move(float distance)
+    /// <param name="step">The elapsed gameplay time in seconds.</param>
+    public void Advance(float distance, float step)
     {
         gameObject.transform.localPosition = new Vector3(x - distance, 0f, 0f);
+        if (m_gapVelocity == 0f)
+            return;
+        float gapY = m_gapY + m_gapVelocity * step;
+        if (gapY < C_MIN_GAP_Y || gapY > C_MAX_GAP_Y)
+        {
+            m_gapVelocity = -m_gapVelocity;
+            gapY = Math.Clamp(gapY, C_MIN_GAP_Y, C_MAX_GAP_Y);
+        }
+        SetGap(gapY);
     }
 
     /// <summary>Reports one score after the bird has fully passed this pair.</summary>
@@ -79,6 +108,13 @@ public sealed class FlappyBirdPipe : GameBehavior
         GameObject top = upper ?? throw new InvalidOperationException("The pipe prefab has no upper child reference.");
         GameObject bottom = lower ?? throw new InvalidOperationException("The pipe prefab has no lower child reference.");
         return RightEdge(top) < cameraLeft && RightEdge(bottom) < cameraLeft;
+    }
+
+    private void SetGap(float gapY)
+    {
+        upper!.transform.localPosition = new Vector3(0f, gapY + C_HALF_GAP + C_HALF_PIPE_HEIGHT, 0f);
+        lower!.transform.localPosition = new Vector3(0f, gapY - C_HALF_GAP - C_HALF_PIPE_HEIGHT, 0f);
+        m_gapY = gapY;
     }
 
     private static float RightEdge(GameObject pipe)
