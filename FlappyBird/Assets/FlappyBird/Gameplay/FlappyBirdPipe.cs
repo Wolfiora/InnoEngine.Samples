@@ -4,6 +4,7 @@ using InnoEngine.Mathematics;
 using InnoEngine.Reflection;
 using InnoEngine.Scene;
 using InnoEngine.Serialization;
+using Random = InnoEngine.Core.Random;
 
 namespace FlappyBird;
 
@@ -40,15 +41,13 @@ public sealed class FlappyBirdPipe : GameBehavior
     public float x => gameObject.transform.localPosition.x;
 
     /// <summary>Samples a gap height whose pipe ends stay outside the camera view.</summary>
-    /// <param name="random">The game's random source.</param>
-    /// <returns>A vertical gap center inside the visible-safe range.</returns>
-    public static float NextGapY(Random random) => C_MIN_GAP_Y + random.NextSingle() * (C_MAX_GAP_Y - C_MIN_GAP_Y);
+    /// <returns>A vertical gap center inside the visible-safe range, drawn from the session's random stream.</returns>
+    public static float NextGapY() => Random.Range(C_MIN_GAP_Y, C_MAX_GAP_Y);
 
     /// <summary>Places the pair, opens its gap and samples its vertical motion.</summary>
     /// <param name="horizontalPosition">The horizontal coordinate inside the pipe group.</param>
     /// <param name="gapHeight">The vertical center of the traversable gap.</param>
-    /// <param name="random">The game's random source for the vertical speed and direction.</param>
-    public void Place(float horizontalPosition, float gapHeight, Random random)
+    public void Place(float horizontalPosition, float gapHeight)
     {
         if (minVerticalSpeed < 0f || maxVerticalSpeed < minVerticalSpeed)
             throw new InvalidOperationException("The pipe vertical speed range must be nonnegative and ordered.");
@@ -57,8 +56,8 @@ public sealed class FlappyBirdPipe : GameBehavior
         top.GetComponent<SpriteRenderer2D>().lightBlendStyles = 0x01;
         bottom.GetComponent<SpriteRenderer2D>().lightBlendStyles = 0x01;
         gameObject.transform.localPosition = new Vector3(horizontalPosition, 0f, 0f);
-        float speed = minVerticalSpeed + random.NextSingle() * (maxVerticalSpeed - minVerticalSpeed);
-        m_gapVelocity = random.Next(2) == 0 ? -speed : speed;
+        float speed = Random.Range(minVerticalSpeed, maxVerticalSpeed);
+        m_gapVelocity = Random.Range(0, 2) == 0 ? -speed : speed;
         m_scored = false;
         SetGap(Math.Clamp(gapHeight, C_MIN_GAP_Y, C_MAX_GAP_Y));
     }

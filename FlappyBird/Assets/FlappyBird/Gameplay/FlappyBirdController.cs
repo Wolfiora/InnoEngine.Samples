@@ -36,7 +36,6 @@ public sealed class FlappyBirdController : GameBehavior
     private const float C_DEATH_PANEL_CENTER = 159f;
 
     private readonly List<FlappyBirdPipe> m_pipes = [];
-    private readonly Random m_random = new();
     private Canvas? m_canvas;
     private FlappyBirdBird? m_bird;
     private Camera2D? m_camera;
@@ -52,6 +51,15 @@ public sealed class FlappyBirdController : GameBehavior
     private bool m_hudDirty = true;
     private bool m_night;
     private bool m_suppressPointerFlap;
+
+    /// <summary>Gets the points scored in the current run.</summary>
+    public int score => m_score;
+
+    /// <summary>Gets whether a run has started and the bird is still flying through pipes.</summary>
+    public bool isPlaying => m_phase == Phase.Playing;
+
+    /// <summary>Gets whether the bird has landed and the run is over.</summary>
+    public bool isDead => m_phase == Phase.Dead;
 
     /// <summary>Gets or sets the scene bird controlled by this game.</summary>
     [SerializableProperty]
@@ -237,7 +245,7 @@ public sealed class FlappyBirdController : GameBehavior
         if (m_spawnClock >= C_PIPE_SPACING / C_PIPE_SPEED)
         {
             m_spawnClock -= C_PIPE_SPACING / C_PIPE_SPEED;
-            SpawnPipe(C_PIPE_LAST_X, FlappyBirdPipe.NextGapY(m_random), NextPipePrefab());
+            SpawnPipe(C_PIPE_LAST_X, FlappyBirdPipe.NextGapY(), NextPipePrefab());
         }
     }
 
@@ -270,7 +278,7 @@ public sealed class FlappyBirdController : GameBehavior
         m_pipes.Clear();
         for (int index = 0; index < 4; index++)
             SpawnPipe(C_PIPE_FIRST_X + index * C_PIPE_SPACING,
-                index == 0 ? 0.5f : FlappyBirdPipe.NextGapY(m_random),
+                index == 0 ? 0.5f : FlappyBirdPipe.NextGapY(),
                 index == 0 ? pipePrefab! : NextPipePrefab());
     }
 
@@ -279,12 +287,12 @@ public sealed class FlappyBirdController : GameBehavior
         GameObject instance = gameObject.scene.InstantiatePrefab(
             prefab, pipeContainer!.transform);
         FlappyBirdPipe pipe = instance.GetComponent<FlappyBirdPipe>();
-        pipe.Place(x, gapY, m_random);
+        pipe.Place(x, gapY);
         m_pipes.Add(pipe);
     }
 
     private PrefabAsset NextPipePrefab()
-        => m_random.NextSingle() < movingPipeChance ? movingPipePrefab! : pipePrefab!;
+        => Random.value < movingPipeChance ? movingPipePrefab! : pipePrefab!;
 
     private static int LoadBestScore()
     {
