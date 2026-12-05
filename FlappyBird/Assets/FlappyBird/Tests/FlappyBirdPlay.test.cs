@@ -35,6 +35,11 @@ public sealed class FlappyBirdPlayTests
 
     private static void Flap(PlayTestContext context)
     {
+        context.Input(new EditorRuntimeInput
+        {
+            kind = EditorRuntimeInputKind.FocusAcquire,
+            outputGeneration = context.outputGeneration
+        });
         context.KeyDown(KeyCode.Space);
         context.Step(1);
         context.KeyUp(KeyCode.Space);
