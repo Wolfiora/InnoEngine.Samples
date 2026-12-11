@@ -1,5 +1,5 @@
 using System;
-using Inno.Plugin.Rendering2D;
+using Inno.Plugin.Rendering2D.Sprites;
 using InnoEngine.Mathematics;
 using InnoEngine.Reflection;
 using InnoEngine.Scene;
@@ -51,10 +51,8 @@ public sealed class FlappyBirdPipe : GameBehavior
     {
         if (minVerticalSpeed < 0f || maxVerticalSpeed < minVerticalSpeed)
             throw new InvalidOperationException("The pipe vertical speed range must be nonnegative and ordered.");
-        GameObject top = upper ?? throw new InvalidOperationException("The pipe prefab has no upper child reference.");
-        GameObject bottom = lower ?? throw new InvalidOperationException("The pipe prefab has no lower child reference.");
-        top.GetComponent<SpriteRenderer2D>().lightBlendStyles = 0x01;
-        bottom.GetComponent<SpriteRenderer2D>().lightBlendStyles = 0x01;
+        _ = upper ?? throw new InvalidOperationException("The pipe prefab has no upper child reference.");
+        _ = lower ?? throw new InvalidOperationException("The pipe prefab has no lower child reference.");
         gameObject.transform.localPosition = new Vector3(horizontalPosition, 0f, 0f);
         float speed = Random.Range(minVerticalSpeed, maxVerticalSpeed);
         m_gapVelocity = Random.Range(0, 2) == 0 ? -speed : speed;
@@ -118,8 +116,13 @@ public sealed class FlappyBirdPipe : GameBehavior
 
     private static float RightEdge(GameObject pipe)
     {
-        SpriteRenderer2D sprite = pipe.GetComponent<SpriteRenderer2D>();
+        SpriteRenderer2D renderer = pipe.GetComponent<SpriteRenderer2D>();
+        SpriteAsset sprite = renderer.sprite
+            ?? throw new InvalidOperationException("The pipe has no sprite.");
+        float width = renderer.drawMode == SpriteDrawMode.Simple
+            ? sprite.rect.width / sprite.pixelsPerUnit
+            : renderer.size.x;
         return pipe.transform.worldPosition.x
-            + MathF.Abs(pipe.transform.worldScale.x) * sprite.size.x * 0.5f;
+            + MathF.Abs(pipe.transform.worldScale.x) * width * 0.5f;
     }
 }

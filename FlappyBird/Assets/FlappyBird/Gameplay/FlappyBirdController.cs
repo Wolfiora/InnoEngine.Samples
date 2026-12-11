@@ -4,7 +4,8 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using Inno.Plugin.Canvas;
-using Inno.Plugin.Rendering2D;
+using Inno.Plugin.Rendering2D.Core;
+using Inno.Plugin.Rendering2D.Lighting;
 using InnoEngine.Audio;
 using InnoEngine.Core;
 using InnoEngine.Input;
@@ -20,6 +21,8 @@ namespace FlappyBird;
 [StableTypeID("000cb832-8caf-4b9d-a397-97f95e0fd7ac")]
 public sealed class FlappyBirdController : GameBehavior
 {
+    // The sample uses a fixed 16:9 game presentation in both the Editor and Player.
+    private const float C_GAME_ASPECT_RATIO = 16f / 9f;
     private static readonly StorageKey S_BEST_SCORE_KEY = new("flappy-bird/best-score.txt");
 
     private const float C_GRAVITY = -17f;
@@ -339,8 +342,7 @@ public sealed class FlappyBirdController : GameBehavior
     private float CameraLeft()
     {
         Camera2D view = m_camera!;
-        return view.transform.worldPosition.x - view.orthographicSize
-            * view.referenceResolution.x / view.referenceResolution.y;
+        return view.transform.worldPosition.x - view.orthographicSize * C_GAME_ASPECT_RATIO;
     }
 
     private void UpdateDeathPanel(float step)
