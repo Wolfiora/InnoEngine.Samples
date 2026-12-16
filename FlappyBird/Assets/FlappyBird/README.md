@@ -6,13 +6,11 @@
 
 在 Rider 中打开项目根目录的 `InnoProject.sln`。它只包含 `Inno.GameScripts.csproj` 和 `Inno.EditorScripts.csproj`；两者都是 Editor 自动生成的索引工程，源码全部来自 `Assets`。这三个生成文件与 `Library`、`Builds` 都不需要提交到 Git。
 
-## 2D 创作练习
+## Rendering and authoring
 
-[`~Authoring/BirdFlight.ispriteanimation2d`](~Authoring/BirdFlight.ispriteanimation2d) 是可编辑的帧动画练习。选择它后使用 Inspector 或 **Panel → Authoring → Sprite Animation**，体验命名片段、帧时长、预览、Save 和 Undo/Redo；完整操作见安装的 Rendering2D 创作指南。
+The sample bundles a focused Rendering2D package with the runtime, Game viewport and camera gizmos. Open the Game viewport to see the 2D camera output. The custom Scene viewport, asset editors, Inspector drawers and project settings panels from the [previous authoring package](https://github.com/Wolfiora/InnoEngine.Samples/blob/6f31d39545d19e44338d89fdd550646fa7a7f8fc/FlappyBird/Plugins/rendering-2d.iplugin) depend on older Editor APIs and are unavailable in this package. The separate Canvas package renders the game's RML interface.
 
-`~Authoring/PracticeTiles.itileset2d` 和 `~Authoring/PracticeMap.itilemap2d` 提供命名调色板与稀疏画布练习，可尝试 Brush、Undo/Redo 和 Save。
-
-`~Authoring` 是项目中的普通创作目录，练习不会替换现有 FlappyBird 玩法。按引擎内容规则，该目录不进入 Player runtime closure。
+The animation clip [BirdFlight](~Authoring/BirdFlight.iasset), [practice tiles](~Authoring/PracticeTiles.iasset) and [tilemap](~Authoring/PracticeMap.iasset) retain their original data and asset IDs. They use the engine's native `.iasset` importer. These exercises stay in `~Authoring` and are excluded from the Player.
 
 ## Structure
 

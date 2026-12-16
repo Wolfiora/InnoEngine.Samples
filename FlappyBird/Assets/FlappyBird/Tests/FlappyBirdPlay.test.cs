@@ -12,13 +12,13 @@ public sealed class FlappyBirdPlayTests
     [PlayTest(randomSeed = 7)]
     public void SpaceStartsARun(PlayTestContext context)
     {
-        FlappyBirdController game = FindGame(context.scene);
+        FlappyBirdController game = FindGame(context);
         context.Step(30);
-        TestAssert.True(!game.isPlaying, "The run started without input.");
+        context.assert.True(!game.isPlaying, "The run started without input.");
 
         Flap(context);
-        TestAssert.True(game.isPlaying, "Space did not start the run.");
-        TestAssert.Equal(0, game.score);
+        context.assert.True(game.isPlaying, "Space did not start the run.");
+        context.assert.Equal(0, game.score);
     }
 
     /// <summary>Checks that a bird that never flaps falls, ends the run and scores nothing.</summary>
@@ -26,11 +26,11 @@ public sealed class FlappyBirdPlayTests
     [PlayTest(randomSeed = 7)]
     public void BirdWithoutFlapsDiesWithoutScoring(PlayTestContext context)
     {
-        FlappyBirdController game = FindGame(context.scene);
+        FlappyBirdController game = FindGame(context);
         Flap(context);
         context.Step(600);
-        TestAssert.True(game.isDead, "The bird was still alive after ten seconds without flapping.");
-        TestAssert.Equal(0, game.score);
+        context.assert.True(game.isDead, "The bird was still alive after ten seconds without flapping.");
+        context.assert.Equal(0, game.score);
     }
 
     private static void Flap(PlayTestContext context)
@@ -46,14 +46,14 @@ public sealed class FlappyBirdPlayTests
         context.Step(1);
     }
 
-    private static FlappyBirdController FindGame(GameScene scene)
+    private static FlappyBirdController FindGame(PlayTestContext context)
     {
-        foreach (GameObject gameObject in scene.GetObjects())
+        foreach (GameObject gameObject in context.scene.GetObjects())
         {
             if (gameObject.TryGetComponent(out FlappyBirdController? game) && game is not null)
                 return game;
         }
-        TestAssert.Fail("The scene has no FlappyBirdController.");
+        context.assert.Fail("The scene has no FlappyBirdController.");
         return null!;
     }
 }
