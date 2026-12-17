@@ -18,7 +18,7 @@ namespace FlappyBird;
 
 /// <summary>Runs the game from the scene's Canvas, bird, and pipe prefab.</summary>
 [StableTypeID("000cb832-8caf-4b9d-a397-97f95e0fd7ac")]
-public sealed class FlappyBirdController : GameBehavior
+public sealed partial class FlappyBirdController : GameBehavior
 {
     private static readonly StorageKey S_BEST_SCORE_KEY = new("flappy-bird/best-score.txt");
 
@@ -41,12 +41,18 @@ public sealed class FlappyBirdController : GameBehavior
     private Camera2D? m_camera;
     private Light2D? m_ambient;
     private IDisposable? m_canvasEvents;
+
+    // The preview presents the current run through scene snapshots across the process boundary.
+    [SerializableProperty(PropertyVisibility.Hide)]
     private Phase m_phase;
+
+    [SerializableProperty(PropertyVisibility.Hide)]
+    private int m_score;
+
     private float m_velocity;
     private float m_readyClock;
     private float m_spawnClock;
     private float m_deathPanelClock;
-    private int m_score;
     private int m_best;
     private bool m_hudDirty = true;
     private bool m_night;
@@ -154,6 +160,7 @@ public sealed class FlappyBirdController : GameBehavior
         PreparePipes();
         m_bird.SetFlight(C_READY_BIRD_X, 0.5f, 0f);
         m_phase = Phase.Ready;
+        m_score = 0;
         m_hudDirty = true;
         SetNightMode(false);
     }

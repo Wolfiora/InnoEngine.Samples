@@ -4,13 +4,17 @@
 
 项目的场景、prefab、脚本、美术、音频和 UI 源文件均位于 `Assets/FlappyBird`。`Plugins/*.iplugin` 是 Rendering2D 与 Canvas 的引擎扩展安装包，不是游戏场景的来源。Inspector 中组件的 `Source: InnoPlugin/Runtime` 指组件类型的程序集来源。Play 时可编辑独立的运行副本，但不能保存它；退出 Play 后所有临时修改消失，原场景保持原样。
 
-在 Rider 中打开项目根目录的 `InnoProject.sln`。它只包含 `Inno.GameScripts.csproj` 和 `Inno.EditorScripts.csproj`；两者都是 Editor 自动生成的索引工程，源码全部来自 `Assets`。这三个生成文件与 `Library`、`Builds` 都不需要提交到 Git。
+Open `InnoProject.sln` in Rider. The Editor generates the solution and the Game, Editor and Test script projects from `Assets`. Keep these generated files, `Library` and `Builds` out of Git.
+
+The [Play tests](Tests/FlappyBirdPlay.test.cs) run on a separate preview of the open scene. After stepping, read the controller from the updated scene snapshot. Its phase and score are serialized for the preview and hidden from the Inspector. Starting the game resets both values.
 
 ## Rendering and authoring
 
 The sample bundles a focused Rendering2D package with the runtime, Game viewport and camera gizmos. Open the Game viewport to see the 2D camera output. The custom Scene viewport, asset editors, Inspector drawers and project settings panels from the [previous authoring package](https://github.com/Wolfiora/InnoEngine.Samples/blob/6f31d39545d19e44338d89fdd550646fa7a7f8fc/FlappyBird/Plugins/rendering-2d.iplugin) depend on older Editor APIs and are unavailable in this package. The separate Canvas package renders the game's RML interface.
 
 The animation clip [BirdFlight](~Authoring/BirdFlight.iasset), [practice tiles](~Authoring/PracticeTiles.iasset) and [tilemap](~Authoring/PracticeMap.iasset) retain their original data and asset IDs. They use the engine's native `.iasset` importer. These exercises stay in `~Authoring` and are excluded from the Player.
+
+On a cold import with InnoEngine `d5b24a73d`, the Editor can report `ASSET-IMPORT` for these three exercises before the Rendering2D script types are available. The same files import successfully after script activation. The playable scene has no dependency on the exercises.
 
 ## Structure
 

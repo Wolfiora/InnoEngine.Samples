@@ -12,11 +12,11 @@ public sealed class FlappyBirdPlayTests
     [PlayTest(randomSeed = 7)]
     public void SpaceStartsARun(PlayTestContext context)
     {
-        FlappyBirdController game = FindGame(context);
         context.Step(30);
-        context.assert.True(!game.isPlaying, "The run started without input.");
+        context.assert.True(!FindGame(context).isPlaying, "The run started without input.");
 
         Flap(context);
+        FlappyBirdController game = FindGame(context);
         context.assert.True(game.isPlaying, "Space did not start the run.");
         context.assert.Equal(0, game.score);
     }
@@ -26,9 +26,9 @@ public sealed class FlappyBirdPlayTests
     [PlayTest(randomSeed = 7)]
     public void BirdWithoutFlapsDiesWithoutScoring(PlayTestContext context)
     {
-        FlappyBirdController game = FindGame(context);
         Flap(context);
         context.Step(600);
+        FlappyBirdController game = FindGame(context);
         context.assert.True(game.isDead, "The bird was still alive after ten seconds without flapping.");
         context.assert.Equal(0, game.score);
     }
