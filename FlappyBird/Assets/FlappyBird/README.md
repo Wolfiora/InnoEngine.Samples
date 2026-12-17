@@ -10,11 +10,11 @@ The [Play tests](Tests/FlappyBirdPlay.test.cs) run on a separate preview of the 
 
 ## Rendering and authoring
 
-The sample bundles a focused Rendering2D package with the runtime, Game viewport and camera gizmos. Open the Game viewport to see the 2D camera output. The custom Scene viewport, asset editors, Inspector drawers and project settings panels from the [previous authoring package](https://github.com/Wolfiora/InnoEngine.Samples/blob/6f31d39545d19e44338d89fdd550646fa7a7f8fc/FlappyBird/Plugins/rendering-2d.iplugin) depend on older Editor APIs and are unavailable in this package. The separate Canvas package renders the game's RML interface.
+The project bundles the full Rendering2D package, including its Scene and Game views, asset editors, Inspector controls and project settings. The separate Canvas package renders the RML interface. To inspect the running scene, open `FlappyBird.iscene`, enter Play from the toolbar and select Game. The Play tests use their own preview and leave the toolbar in Edit mode.
 
 The animation clip [BirdFlight](~Authoring/BirdFlight.iasset), [practice tiles](~Authoring/PracticeTiles.iasset) and [tilemap](~Authoring/PracticeMap.iasset) retain their original data and asset IDs. They use the engine's native `.iasset` importer. These exercises stay in `~Authoring` and are excluded from the Player.
 
-On a cold import with InnoEngine `d5b24a73d`, the Editor can report `ASSET-IMPORT` for these three exercises before the Rendering2D script types are available. The same files import successfully after script activation. The playable scene has no dependency on the exercises.
+On first open, the Editor discovers script-defined asset types during activation. It retries pending native data assets once those types are available. No source edits or manual reimport are required.
 
 ## Structure
 
