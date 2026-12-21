@@ -33,19 +33,23 @@ public sealed class FlappyBirdPlay
     }
 
     /// <summary>
-    /// Checks that a bird that never flaps falls, ends the run and scores nothing.
+    /// Checks that falling ends the run without scoring and restarting restores a playable bird.
     /// </summary>
     /// <param name="context">
     /// The seeded preview of the open FlappyBird scene.
     /// </param>
     [PlayTest(randomSeed = 7)]
-    public void BirdWithoutFlapsDiesWithoutScoring(PlayTestContext context)
+    public void FallingAndRestartingResetsTheRun(PlayTestContext context)
     {
         Flap(context);
         context.Step(600);
         FlappyBirdController game = FindGame(context);
         context.assert.True(game.isDead, "The bird was still alive after ten seconds without flapping.");
         context.assert.Equal(0, game.score);
+        Flap(context);
+        FlappyBirdController restarted = FindGame(context);
+        context.assert.True(restarted.isPlaying && !restarted.isDead, "The run did not restart.");
+        context.assert.Equal(0, restarted.score);
     }
 
     private static Guid FindBirdTexture(PlayTestContext context)
