@@ -6,6 +6,7 @@ using System.Text;
 using InnoEngine.Audio;
 using InnoEngine.Core;
 using InnoEngine.Input;
+using InnoEngine.Logging;
 using InnoEngine.Reflection;
 using InnoEngine.Scene;
 using InnoEngine.Serialization;
@@ -382,9 +383,17 @@ public sealed partial class FlappyBirdController : GameBehavior
         m_canvas.SetClass("start-screen", "hidden", m_phase != Phase.Ready);
         m_canvas.SetClass("score-hud", "hidden", m_phase != Phase.Playing);
         m_canvas.SetClass("death-screen", "hidden", m_phase is not (Phase.Falling or Phase.Dead));
-        m_canvas.SetText("score", m_score.ToString());
-        m_canvas.SetText("final-score", m_score.ToString());
-        m_canvas.SetText("best-score", m_best.ToString());
+        string current = m_score.ToString(CultureInfo.InvariantCulture);
+        string best = m_best.ToString(CultureInfo.InvariantCulture);
+        m_canvas.SetText("score", current);
+        if (m_phase is Phase.Falling or Phase.Dead)
+        {
+            if (!m_canvas.SetText("final-score", current) || !m_canvas.SetText("best-score", best))
+            {
+                throw new InvalidOperationException("The game over panel is missing its score labels.");
+            }
+            Log.Info($"Game over. Score {current}, best {best}.");
+        }
         m_canvas.SetClass("moon-icon", "hidden", m_night);
         m_canvas.SetClass("sun-icon", "hidden", !m_night);
         m_hudDirty = false;
