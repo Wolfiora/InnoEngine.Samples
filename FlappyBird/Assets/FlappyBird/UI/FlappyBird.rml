@@ -4,12 +4,10 @@
     <style>
       @font-face { font-family: Interface; src: url(LatoLatin-Regular.ttf); font-weight: 400; }
       @font-face { font-family: Interface; src: url(LatoLatin-Bold.ttf); font-weight: 700; }
-      body { width: 910dp; height: 512dp; margin: 0; font-family: Interface; color: #ffffff; }
+      body { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; margin: 0; font-family: Interface; color: #ffffff; }
       .hidden { display: none; }
       #start-screen, #death-screen {
-        position: absolute;
-        left: 329dp;
-        top: 108dp;
+        position: relative;
         width: 216dp;
         padding: 16dp;
         border-radius: 12dp;
@@ -71,10 +69,11 @@
       #sun-left { left: 0dp; }
       #sun-right { left: 19dp; }
       #score-hud {
+        pointer-events: none;
         position: absolute;
         top: 24dp;
         left: 0dp;
-        width: 910dp;
+        width: 100%;
         text-align: center;
       }
       #score { font-size: 42dp; font-weight: 700; color: #ffffff; }
@@ -82,9 +81,10 @@
       .stat strong { color: #ffe082; }
       #footer {
         position: absolute;
-        top: 480dp;
+        bottom: 16dp;
+        pointer-events: none;
         left: 0dp;
-        width: 910dp;
+        width: 100%;
         text-align: center;
         font-size: 10dp;
         color: #eef7ff;
