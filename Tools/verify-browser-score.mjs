@@ -68,7 +68,7 @@ async function play(context, url, earnScore) {
             previous = now;
             requestAnimationFrame(advance);
         }
-        window.addEventListener("keydown", () => { window.lastFlap = window.playTime; });
+        window.addEventListener("keydown", () => { window.lastKeyTime = window.playTime; });
         requestAnimationFrame(advance);
     });
     await page.goto(url);
@@ -82,8 +82,10 @@ async function play(context, url, earnScore) {
         const previous = panels.length;
         await page.keyboard.press("Space");
         if (earnScore) {
-            for (const delay of [230, 655, 655]) {
-                await page.waitForFunction(ms => window.playTime - window.lastFlap >= ms, delay);
+            // Anchor the flight to the start key so a late frame cannot shift every subsequent flap.
+            const start = await page.evaluate(() => window.lastKeyTime);
+            for (const offset of [255, 930, 1600]) {
+                await page.waitForFunction(deadline => window.playTime >= deadline, start + offset);
                 if (panels.length !== previous) break;
                 await page.keyboard.press("Space");
             }

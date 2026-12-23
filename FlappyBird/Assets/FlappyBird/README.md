@@ -8,7 +8,7 @@ The [Play tests](Tests/FlappyBirdPlay.test.cs) run on a separate preview of the 
 
 ## Rendering and authoring
 
-The project bundles the full Rendering2D package, including its Scene and Game views, asset editors, Inspector controls and project settings. Its embedded Canvas module renders the RML interface. To inspect the running scene, open `FlappyBird.iscene`, enter Play from the toolbar and select Game. The Play tests use their own preview and leave the toolbar in Edit mode.
+The project bundles the full Rendering2D package, including its Scene and Game views, asset editors, Inspector controls and project settings. The Canvas on Flappy Bird UI opens its [RML document](UI/FlappyBird.rml) on the session HUD. Leave Screen Space checked so the controls stay aligned to the viewport as the camera moves. The [Flight input profile](Input/Flight.iasset) binds keyboard and pointer controls. HUD buttons consume their clicks before the gameplay tap action runs. To inspect the running scene, open `FlappyBird.iscene`, enter Play from the toolbar and select Game. The Play tests use their own preview and leave the toolbar in Edit mode.
 
 [BirdFlight](Animation/BirdFlight.ianimation) binds the Sprite Renderer’s sprite property to the Idle and Flap motions. The Flying parameter changes state when a run starts or ends. The Animation editor owns playback timing. The [practice tiles](~Authoring/PracticeTiles.iasset) and [isometric practice map](~Authoring/PracticeMap.iasset) demonstrate the brush and neighbor rules without shipping in the Player.
 

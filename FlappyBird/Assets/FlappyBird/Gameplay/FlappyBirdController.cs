@@ -33,8 +33,8 @@ public sealed partial class FlappyBirdController : GameBehavior
     private const float PLAY_BIRD_X = -1.15f;
     private const float BIRD_HALF_HEIGHT = 0.24f;
     private const float DEATH_PANEL_DURATION = 0.8f;
-    private const float DEATH_PANEL_START = -220f;
-    private const float DEATH_PANEL_CENTER = 159f;
+    private const float DEATH_PANEL_START = -100f;
+    private const float DEATH_PANEL_CENTER = 0f;
 
     private static readonly StorageKey BEST_SCORE_KEY = new("flappy-bird/best-score.txt");
 
@@ -59,7 +59,6 @@ public sealed partial class FlappyBirdController : GameBehavior
     private int m_best;
     private bool m_hudDirty = true;
     private bool m_night;
-    private bool m_suppressPointerFlap;
 
     /// <summary>
     /// Gets the points scored in the current run.
@@ -214,16 +213,9 @@ public sealed partial class FlappyBirdController : GameBehavior
         float step = Math.Clamp(Time.deltaTime, 0f, 0.05f);
         UpdateHud();
         UpdateDeathPanel(step);
-        bool pointerPressed = Input.WasMouseButtonPressed(MouseButton.Left);
-        bool flap = Input.WasKeyPressed(KeyCode.Space)
-                    || Input.WasKeyPressed(KeyCode.UpArrow)
-                    || pointerPressed && !m_suppressPointerFlap;
-        if (!Input.IsMouseButtonDown(MouseButton.Left) && !pointerPressed)
-        {
-            m_suppressPointerFlap = false;
-        }
-
-        if (Input.WasKeyPressed(KeyCode.N))
+        IReadOnlyDictionary<string, InputActionState> actions = Input.actions.actions;
+        bool flap = actions["flap"].pressed || actions["lift"].pressed;
+        if (actions["toggle-night"].pressed)
         {
             SetNightMode(!m_night);
         }
@@ -232,7 +224,7 @@ public sealed partial class FlappyBirdController : GameBehavior
         {
             m_readyClock += step;
             m_bird!.SetFlight(READY_BIRD_X, 0.5f + MathF.Sin(m_readyClock * 2.6f) * 0.35f, 0f);
-            if (Input.WasKeyPressed(KeyCode.Space) || Input.WasKeyPressed(KeyCode.UpArrow))
+            if (flap)
             {
                 StartRun();
             }
@@ -254,14 +246,14 @@ public sealed partial class FlappyBirdController : GameBehavior
 
         if (m_phase == Phase.Dead)
         {
-            if (Input.WasKeyPressed(KeyCode.Space) || Input.WasKeyPressed(KeyCode.Enter))
+            if (actions["flap"].pressed || actions["retry"].pressed)
             {
                 StartRun();
             }
             return;
         }
 
-        if (flap)
+        if (flap || actions["tap"].pressed)
         {
             m_velocity = FLAP_SPEED;
             Audio.Play(wingSound!);
@@ -323,7 +315,7 @@ public sealed partial class FlappyBirdController : GameBehavior
         m_velocity = 0f;
         m_spawnClock = 0f;
         m_deathPanelClock = 0f;
-        m_canvas!.SetAttribute("death-screen", "style", $"top:{DEATH_PANEL_START.ToString(CultureInfo.InvariantCulture)}dp;");
+        m_canvas!.SetAttribute("death-screen", "style", $"top:{DEATH_PANEL_START.ToString(CultureInfo.InvariantCulture)}%;");
         m_bird!.SetFlight(PLAY_BIRD_X, 0.5f, m_velocity);
         m_bird.SetGlowVisible(true);
         m_hudDirty = true;
@@ -419,7 +411,7 @@ public sealed partial class FlappyBirdController : GameBehavior
         float progress = m_deathPanelClock / DEATH_PANEL_DURATION;
         float eased = 1f - (1f - progress) * (1f - progress) * (1f - progress);
         float top = DEATH_PANEL_START + (DEATH_PANEL_CENTER - DEATH_PANEL_START) * eased;
-        m_canvas.SetAttribute("death-screen", "style", $"top:{top.ToString("F2", CultureInfo.InvariantCulture)}dp;");
+        m_canvas.SetAttribute("death-screen", "style", $"top:{top.ToString("F2", CultureInfo.InvariantCulture)}%;");
     }
 
     private void SetNightMode(bool night)
@@ -443,14 +435,12 @@ public sealed partial class FlappyBirdController : GameBehavior
             || uiEvent.targetID.StartsWith("moon-", StringComparison.Ordinal)
             || uiEvent.targetID.StartsWith("sun-", StringComparison.Ordinal)
         ) {
-            m_suppressPointerFlap = true;
             SetNightMode(!m_night);
             return;
         }
         if ((uiEvent.targetID is "start-button" or "start-label") && m_phase == Phase.Ready
             || (uiEvent.targetID is "restart-button" or "restart-label") && m_phase == Phase.Dead
         ) {
-            m_suppressPointerFlap = true;
             StartRun();
         }
     }
