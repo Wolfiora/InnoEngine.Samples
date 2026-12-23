@@ -4,89 +4,108 @@
     <style>
       @font-face { font-family: Interface; src: url(LatoLatin-Regular.ttf); font-weight: 400; }
       @font-face { font-family: Interface; src: url(LatoLatin-Bold.ttf); font-weight: 700; }
-      body { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; margin: 0; font-family: Interface; color: #ffffff; }
+      /* Fit the 800 x 450 design inside the viewport. One rem is ten design pixels. */
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        font-family: Interface;
+        font-size: 2.222222vh;
+        color: #ffffff;
+      }
+      @media (max-aspect-ratio: 16/9) {
+        body { font-size: 1.25vw; }
+      }
+      /* The HUD starts at 1 x 1 before the first output. Defer layout until one rem spans at least one pixel. */
+      @media (max-width: 79px), (max-height: 44px) {
+        body { display: none; }
+      }
       .hidden { display: none; }
       #start-screen, #death-screen {
         position: relative;
-        width: 216dp;
-        padding: 16dp;
-        border-radius: 12dp;
+        flex-shrink: 0;
+        width: 21.6rem;
+        padding: 1.6rem;
+        border-radius: 1.2rem;
         background-color: #14263ee9;
-        border: 2dp #ffdc73;
+        border: 0.2rem #ffdc73;
         text-align: center;
       }
-      h1 { display: block; margin: 0 0 7dp 0; font-size: 29dp; font-weight: 700; color: #ffe082; }
-      h2 { display: block; margin: 0 0 8dp 0; font-size: 25dp; font-weight: 700; color: #ffe082; }
-      p { display: block; margin: 0 0 10dp 0; font-size: 13dp; color: #f0f5ff; }
-      .hint { font-size: 11dp; color: #c6d4ed; }
+      h1 { display: block; margin: 0 0 0.7rem 0; font-size: 2.9rem; font-weight: 700; color: #ffe082; }
+      h2 { display: block; margin: 0 0 0.8rem 0; font-size: 2.5rem; font-weight: 700; color: #ffe082; }
+      p { display: block; margin: 0 0 1rem 0; font-size: 1.3rem; color: #f0f5ff; }
+      .hint { font-size: 1.1rem; color: #c6d4ed; }
       button {
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 146dp;
-        height: 36dp;
-        margin: 8dp auto 9dp auto;
+        width: 14.6rem;
+        height: 3.6rem;
+        margin: 0.8rem auto 0.9rem auto;
         padding: 0;
-        border-radius: 8dp;
-        border: 1dp #fff2b5;
+        border-radius: 0.8rem;
+        border: 0.1rem #fff2b5;
         background-color: #ef9f35;
         color: #172136;
         font-family: Interface;
-        font-size: 17dp;
+        font-size: 1.7rem;
         font-weight: 700;
         text-align: center;
       }
       button .label {
         display: block;
         position: relative;
-        top: 1dp;
+        top: 0.1rem;
         width: 100%;
-        line-height: 17dp;
+        line-height: 1.7rem;
         text-align: center;
       }
       button:hover { background-color: #ffd273; }
       button:active { background-color: #d78027; }
       #mode-button {
         position: absolute;
-        top: 14dp;
-        right: 14dp;
-        width: 40dp;
-        height: 40dp;
+        top: 1.4rem;
+        right: 1.4rem;
+        width: 4rem;
+        height: 4rem;
         margin: 0;
         padding: 0;
-        border-radius: 20dp;
+        border-radius: 2rem;
         background-color: #14263ee9;
       }
-      #mode-button .symbol { display: block; position: relative; width: 24dp; height: 24dp; }
+      #mode-button .symbol { display: block; position: relative; width: 2.4rem; height: 2.4rem; }
       #mode-button .symbol.hidden { display: none; }
-      #moon-icon { left: 3dp; overflow: hidden; border-radius: 12dp; background-color: #e9f2ff; }
-      #moon-cutout { position: absolute; left: 9dp; top: 0dp; width: 20dp; height: 20dp; border-radius: 10dp; background-color: #14263e; }
-      #sun-core { position: absolute; left: 7dp; top: 7dp; width: 10dp; height: 10dp; border-radius: 5dp; background-color: #ffe082; }
-      #sun-top, #sun-bottom { position: absolute; left: 11dp; width: 2dp; height: 5dp; background-color: #ffe082; }
-      #sun-top { top: 0dp; }
-      #sun-bottom { top: 19dp; }
-      #sun-left, #sun-right { position: absolute; top: 11dp; width: 5dp; height: 2dp; background-color: #ffe082; }
-      #sun-left { left: 0dp; }
-      #sun-right { left: 19dp; }
+      #moon-icon { left: 0.3rem; overflow: hidden; border-radius: 1.2rem; background-color: #e9f2ff; }
+      #moon-cutout { position: absolute; left: 0.9rem; top: 0; width: 2rem; height: 2rem; border-radius: 1rem; background-color: #14263e; }
+      #sun-core { position: absolute; left: 0.7rem; top: 0.7rem; width: 1rem; height: 1rem; border-radius: 0.5rem; background-color: #ffe082; }
+      #sun-top, #sun-bottom { position: absolute; left: 1.1rem; width: 0.2rem; height: 0.5rem; background-color: #ffe082; }
+      #sun-top { top: 0; }
+      #sun-bottom { top: 1.9rem; }
+      #sun-left, #sun-right { position: absolute; top: 1.1rem; width: 0.5rem; height: 0.2rem; background-color: #ffe082; }
+      #sun-left { left: 0; }
+      #sun-right { left: 1.9rem; }
       #score-hud {
         pointer-events: none;
         position: absolute;
-        top: 24dp;
-        left: 0dp;
+        top: 2.4rem;
+        left: 0;
         width: 100%;
         text-align: center;
       }
-      #score { font-size: 42dp; font-weight: 700; color: #ffffff; }
-      .stat { display: block; margin: 7dp 0; font-size: 18dp; }
+      #score { font-size: 4.2rem; font-weight: 700; color: #ffffff; }
+      .stat { display: block; margin: 0.7rem 0; font-size: 1.8rem; }
       .stat strong { color: #ffe082; }
       #footer {
         position: absolute;
-        bottom: 16dp;
+        bottom: 1.6rem;
         pointer-events: none;
-        left: 0dp;
+        left: 0;
         width: 100%;
         text-align: center;
-        font-size: 10dp;
+        font-size: 1rem;
         color: #eef7ff;
       }
     </style>
